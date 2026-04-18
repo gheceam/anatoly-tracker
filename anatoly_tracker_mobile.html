@@ -1,0 +1,965 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Anatoly Tracker">
+    <meta name="theme-color" content="#667eea">
+    <title>Anatoly Training Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: env(safe-area-inset-bottom);
+            position: fixed;
+            width: 100%;
+            height: 100%;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-top: env(safe-area-inset-top);
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 16px;
+            flex-shrink: 0;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px;
+            flex-grow: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 16px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 8px;
+            font-size: 1.4rem;
+        }
+
+        .card h3 {
+            color: #555;
+            margin-top: 16px;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #f9f9ff;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667eea' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 20px;
+            padding-right: 32px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+            min-height: 44px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .danger-btn {
+            background: #e74c3c;
+        }
+
+        .success-btn {
+            background: #27ae60;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        .tab-buttons::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            padding: 10px 16px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            color: #333;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+            min-height: 44px;
+            width: auto;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .session-entry {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+
+        .session-entry h4 {
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        .session-entry p {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .stat-box {
+            background: #f0f4ff;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-box h4 {
+            color: #667eea;
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .stat-box p {
+            color: #333;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .set-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+            align-items: flex-end;
+        }
+
+        .set-input-group input {
+            margin-bottom: 0;
+        }
+
+        .set-input-group button {
+            margin-bottom: 0;
+            width: 100%;
+            padding: 10px;
+            font-size: 0.8rem;
+        }
+
+        .calculation-result {
+            background: #e8f5e9;
+            border-left: 4px solid #27ae60;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        .calculation-result h4 {
+            color: #27ae60;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .calculation-result p {
+            color: #333;
+            font-size: 0.95rem;
+            margin: 6px 0;
+        }
+
+        .explanation-box {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .explanation-box h4 {
+            color: #856404;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .explanation-box p {
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .rpe-scale {
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            border-left: 4px solid #ffc107;
+            font-size: 0.85rem;
+        }
+
+        .rpe-scale p {
+            margin: 6px 0;
+        }
+
+        .acronym-guide {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            font-size: 0.85rem;
+        }
+
+        .acronym-guide h4 {
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+
+        .acronym-item {
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #bbdefb;
+        }
+
+        .acronym-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .acronym-item strong {
+            color: #1565c0;
+            font-size: 0.9rem;
+        }
+
+        .acronym-item p {
+            color: #555;
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-weight: bold;
+            margin-right: 8px;
+            font-size: 0.9rem;
+        }
+
+        .detailed-explanation {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            border-left: 4px solid #999;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .detailed-explanation strong {
+            color: #333;
+        }
+
+        .detailed-explanation p {
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .detailed-explanation ul {
+            margin-left: 16px;
+            color: #666;
+        }
+
+        .detailed-explanation li {
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+
+        small {
+            font-size: 0.8rem;
+            color: #999;
+            display: block;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                margin: 8px;
+                padding: 12px;
+                border-radius: 8px;
+            }
+        }
+
+        /* Prevent zoom on input focus on iOS */
+        input, select, textarea {
+            font-size: 16px;
+        }
+
+        /* Better scrolling on iOS */
+        .container, .card {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        input, textarea, button, label {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💪 Anatoly Tracker</h1>
+            <p>Your personal workout companion</p>
+        </header>
+
+        <div class="card">
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('acronyms')">📖 Terms</button>
+                <button class="tab-btn" onclick="switchTab('setup')">⚙️ Setup</button>
+                <button class="tab-btn" onclick="switchTab('log')">📝 Log</button>
+                <button class="tab-btn" onclick="switchTab('calculator')">🔢 Calc</button>
+                <button class="tab-btn" onclick="switchTab('history')">📊 History</button>
+            </div>
+
+            <!-- ACRONYMS TAB -->
+            <div id="acronyms" class="tab-content active">
+                <h2>📖 Key Terms</h2>
+                <p style="font-size: 0.9rem; margin-bottom: 12px;">Understand the basics before you start.</p>
+
+                <div class="acronym-guide">
+                    <h4>🎯 Training Acronyms</h4>
+
+                    <div class="acronym-item">
+                        <strong>RPE</strong>
+                        <p><strong>Rate of Perceived Exertion.</strong> How hard a set felt (1-10 scale). RPE 8 means you had 2 reps left.</p>
+                    </div>
+
+                    <div class="acronym-item">
+                        <strong>RIR</strong>
+                        <p><strong>Reps In Reserve.</strong> How many MORE reps you could do. 2 RIR = RPE 8 = PERFECT.</p>
+                    </div>
+
+                    <div class="acronym-item">
+                        <strong>1RM</strong>
+                        <p><strong>One-Rep Max.</strong> The heaviest weight you can lift once. App calculates this for you.</p>
+                    </div>
+
+                    <div class="acronym-item">
+                        <strong>5RM</strong>
+                        <p><strong>Five-Rep Max.</strong> Heaviest weight for 5 reps. Your starting weight for all lifts.</p>
+                    </div>
+
+                    <div class="acronym-item">
+                        <strong>Progressive Overload</strong>
+                        <p>Adding weight week by week (+5 lbs upper, +10 lbs lower). How you get stronger.</p>
+                    </div>
+
+                    <div class="acronym-item">
+                        <strong>Deload</strong>
+                        <p>Recovery week every 5-6 weeks. Use 90% weight, reduce volume. Prevents burnout.</p>
+                    </div>
+                </div>
+
+                <button onclick="switchTab('setup')" class="success-btn">Next: Setup →</button>
+            </div>
+
+            <!-- SETUP TAB -->
+            <div id="setup" class="tab-content">
+                <h2>⚙️ Initial Setup</h2>
+
+                <div id="setupSteps">
+                    <div id="setupStep1" class="setup-step">
+                        <h3><span class="step-number">1</span>Your Info</h3>
+
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="userName" placeholder="Martin">
+                        </div>
+                        <div class="form-group">
+                            <label>Bodyweight (lbs)</label>
+                            <input type="number" id="userWeight" placeholder="185" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Experience Level</label>
+                            <select id="experience">
+                                <option value="">-- Select --</option>
+                                <option value="beginner">Beginner (0-1 year)</option>
+                                <option value="intermediate">Intermediate (1-3 years)</option>
+                                <option value="advanced">Advanced (3+ years)</option>
+                            </select>
+                        </div>
+                        <button onclick="nextSetupStep(1)">Next →</button>
+                    </div>
+
+                    <div id="setupStep2" class="setup-step hidden">
+                        <h3><span class="step-number">2</span>Find Your Weights</h3>
+
+                        <div class="alert alert-info">
+                            Go to gym. For each lift, do single reps with increasing weight until 5 reps feels hard but doable (RPE 7-8). That's your weight. Enter it below.
+                        </div>
+
+                        <h4>Back Squat (5 reps)</h4>
+                        <div class="form-group">
+                            <label>Start near: <span id="squatSuggestion" style="color: #667eea; font-weight: bold;">135</span> lbs</label>
+                            <input type="number" id="squatWeight" placeholder="Your weight" min="0">
+                        </div>
+
+                        <h4>Bench Press (5 reps)</h4>
+                        <div class="form-group">
+                            <label>Start near: <span id="benchSuggestion" style="color: #667eea; font-weight: bold;">95</span> lbs</label>
+                            <input type="number" id="benchWeight" placeholder="Your weight" min="0">
+                        </div>
+
+                        <h4>Deadlift (5 reps)</h4>
+                        <div class="form-group">
+                            <label>Start near: <span id="deadliftSuggestion" style="color: #667eea; font-weight: bold;">185</span> lbs</label>
+                            <input type="number" id="deadliftWeight" placeholder="Your weight" min="0">
+                        </div>
+
+                        <h4>Overhead Press (5 reps)</h4>
+                        <div class="form-group">
+                            <label>Start near: <span id="ophSuggestion" style="color: #667eea; font-weight: bold;">65</span> lbs</label>
+                            <input type="number" id="ophWeight" placeholder="Your weight" min="0">
+                        </div>
+
+                        <button onclick="nextSetupStep(2)">Confirm →</button>
+                    </div>
+
+                    <div id="setupStep3" class="setup-step hidden">
+                        <h3><span class="step-number">3</span>You're Set!</h3>
+
+                        <div class="alert alert-success">Your starting weights:</div>
+
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <h4>Squat</h4>
+                                <p id="finalSquat">-</p>
+                            </div>
+                            <div class="stat-box">
+                                <h4>Bench</h4>
+                                <p id="finalBench">-</p>
+                            </div>
+                            <div class="stat-box">
+                                <h4>Deadlift</h4>
+                                <p id="finalDeadlift">-</p>
+                            </div>
+                            <div class="stat-box">
+                                <h4>OHP</h4>
+                                <p id="finalOHP">-</p>
+                            </div>
+                        </div>
+
+                        <div class="explanation-box" style="margin-top: 16px;">
+                            <strong>Your 8-Week Plan:</strong>
+                            <p>Weeks 1-2: Use these weights, perfect form.</p>
+                            <p>Weeks 3-4: Add +5 (upper) or +10 (lower) lbs if easy.</p>
+                            <p>Week 5: Deload (90% weight, less volume).</p>
+                            <p>Weeks 6-8: Resume progression.</p>
+                        </div>
+
+                        <button class="success-btn" onclick="completeSetup()">✓ Start Tracking →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOG WORKOUT TAB -->
+            <div id="log" class="tab-content">
+                <h2>📝 Log Workout</h2>
+
+                <div class="form-group">
+                    <label>Select Lift</label>
+                    <select id="liftSelect" onchange="updateLiftInfo()">
+                        <option value="">-- Choose --</option>
+                        <option value="squat">Back Squat</option>
+                        <option value="bench">Bench Press</option>
+                        <option value="deadlift">Deadlift</option>
+                        <option value="ohp">OHP</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div id="liftInfoBox" class="alert alert-info" style="display:none;"></div>
+
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="workoutDate" value="">
+                </div>
+
+                <div class="form-group">
+                    <label>Add Sets (Weight × Reps)</label>
+                    <div id="setsList"></div>
+                    <button class="secondary-btn" onclick="addSetInput()">+ Add Set</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes (optional)</label>
+                    <textarea id="workoutNotes" rows="2" placeholder="How did it feel?"></textarea>
+                </div>
+
+                <button class="success-btn" onclick="saveWorkout()">✓ Save</button>
+
+                <div id="liftedStats" style="margin-top: 16px;"></div>
+            </div>
+
+            <!-- CALCULATOR TAB -->
+            <div id="calculator" class="tab-content">
+                <h2>🔢 Next Weight</h2>
+
+                <div class="form-group">
+                    <label>Last weight (lbs)</label>
+                    <input type="number" id="calcLastWeight" placeholder="225" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Reps completed</label>
+                    <input type="number" id="calcReps" placeholder="5" min="1" max="20">
+                </div>
+
+                <div class="form-group">
+                    <label>Reps left in tank?</label>
+                    <select id="calcRPE">
+                        <option value="">-- Select --</option>
+                        <option value="3">3 reps (easy)</option>
+                        <option value="2">2 reps (perfect) ✓</option>
+                        <option value="1">1 rep (hard)</option>
+                        <option value="0">0 reps (maxed)</option>
+                    </select>
+                </div>
+
+                <button onclick="calculateNextWeight()">Calculate →</button>
+
+                <div id="calcResult"></div>
+            </div>
+
+            <!-- HISTORY TAB -->
+            <div id="history" class="tab-content">
+                <h2>📊 History</h2>
+
+                <div class="form-group">
+                    <label>Filter by Lift</label>
+                    <select id="historyFilter" onchange="updateHistory()">
+                        <option value="">All</option>
+                        <option value="squat">Squat</option>
+                        <option value="bench">Bench</option>
+                        <option value="deadlift">Deadlift</option>
+                        <option value="ohp">OHP</option>
+                    </select>
+                </div>
+
+                <div id="historySummary" class="stats-grid"></div>
+
+                <h3 style="margin-top: 16px; font-size: 1rem;">Recent</h3>
+                <div id="historyList"></div>
+
+                <button class="danger-btn" onclick="clearAllData()" style="margin-top: 16px;">Delete All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('workoutDate').valueAsDate = new Date();
+        loadFromStorage();
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function nextSetupStep(step) {
+            if (step === 1) {
+                const name = document.getElementById('userName').value.trim();
+                const weight = document.getElementById('userWeight').value;
+                const exp = document.getElementById('experience').value;
+                if (!name || !weight || !exp) {
+                    alert('Fill all fields');
+                    return;
+                }
+                localStorage.setItem('userName', name);
+                localStorage.setItem('userWeight', weight);
+                localStorage.setItem('experience', exp);
+                document.getElementById('setupStep1').classList.add('hidden');
+                document.getElementById('setupStep2').classList.remove('hidden');
+                suggestStartingWeights(exp, weight);
+            } else if (step === 2) {
+                const sq = document.getElementById('squatWeight').value;
+                const be = document.getElementById('benchWeight').value;
+                const de = document.getElementById('deadliftWeight').value;
+                const op = document.getElementById('ophWeight').value;
+                if (!sq || !be || !de || !op) {
+                    alert('Enter all weights');
+                    return;
+                }
+                localStorage.setItem('squatMax', sq);
+                localStorage.setItem('benchMax', be);
+                localStorage.setItem('deadliftMax', de);
+                localStorage.setItem('ophMax', op);
+                document.getElementById('finalSquat').textContent = sq + ' lbs';
+                document.getElementById('finalBench').textContent = be + ' lbs';
+                document.getElementById('finalDeadlift').textContent = de + ' lbs';
+                document.getElementById('finalOHP').textContent = op + ' lbs';
+                document.getElementById('setupStep2').classList.add('hidden');
+                document.getElementById('setupStep3').classList.remove('hidden');
+            }
+        }
+
+        function suggestStartingWeights(exp, weight) {
+            let sq, be, de, op;
+            weight = parseInt(weight);
+            if (exp === 'beginner') {
+                sq = Math.round(weight * 0.5);
+                be = Math.round(weight * 0.3);
+                de = Math.round(weight * 0.75);
+                op = Math.round(weight * 0.2);
+            } else if (exp === 'intermediate') {
+                sq = Math.round(weight * 1.25);
+                be = Math.round(weight * 0.85);
+                de = Math.round(weight * 1.5);
+                op = Math.round(weight * 0.55);
+            } else {
+                sq = Math.round(weight * 1.75);
+                be = Math.round(weight * 1.2);
+                de = Math.round(weight * 2.2);
+                op = Math.round(weight * 0.8);
+            }
+            document.getElementById('squatSuggestion').textContent = sq;
+            document.getElementById('benchSuggestion').textContent = be;
+            document.getElementById('deadliftSuggestion').textContent = de;
+            document.getElementById('ophSuggestion').textContent = op;
+        }
+
+        function completeSetup() {
+            localStorage.setItem('setupComplete', 'true');
+            alert('Ready!');
+            switchTab('log');
+        }
+
+        function addSetInput() {
+            const list = document.getElementById('setsList');
+            const div = document.createElement('div');
+            div.className = 'set-input-group';
+            div.innerHTML = `
+                <input type="number" placeholder="Wt" class="setWeight" min="0">
+                <input type="number" placeholder="Reps" class="setReps" min="1" max="50">
+                <input type="text" placeholder="RPE" class="setRPE">
+                <button type="button" class="danger-btn" style="width: 60px; padding: 10px 5px; font-size: 0.75rem; margin-bottom: 0;" onclick="this.parentElement.remove()">×</button>
+            `;
+            list.appendChild(div);
+        }
+
+        function updateLiftInfo() {
+            const lift = document.getElementById('liftSelect').value;
+            const box = document.getElementById('liftInfoBox');
+            if (!lift) {
+                box.style.display = 'none';
+                return;
+            }
+            box.style.display = 'block';
+            const lifts = {
+                squat: "Back Squat - 5 reps",
+                bench: "Bench Press - 5 reps",
+                deadlift: "Deadlift - 3-5 reps",
+                ohp: "OHP - 5-6 reps",
+                other: "Other Lift"
+            };
+            box.textContent = lifts[lift];
+        }
+
+        function saveWorkout() {
+            const lift = document.getElementById('liftSelect').value;
+            const date = document.getElementById('workoutDate').value;
+            const notes = document.getElementById('workoutNotes').value;
+            if (!lift) {
+                alert('Pick a lift');
+                return;
+            }
+            const sets = [];
+            document.querySelectorAll('.setWeight').forEach((w, i) => {
+                const weight = w.value;
+                const reps = document.querySelectorAll('.setReps')[i].value;
+                const rpe = document.querySelectorAll('.setRPE')[i].value;
+                if (weight && reps) {
+                    sets.push({weight, reps, rpe});
+                }
+            });
+            if (sets.length === 0) {
+                alert('Add sets');
+                return;
+            }
+            const workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+            workouts.push({date, lift, sets, notes, id: Date.now()});
+            localStorage.setItem('workouts', JSON.stringify(workouts));
+            alert('Saved!');
+            document.getElementById('setsList').innerHTML = '';
+            document.getElementById('workoutNotes').value = '';
+            addSetInput();
+            updateHistory();
+        }
+
+        function calculateNextWeight() {
+            const lastWeight = parseInt(document.getElementById('calcLastWeight').value);
+            const reps = parseInt(document.getElementById('calcReps').value);
+            const rpe = document.getElementById('calcRPE').value;
+            if (!lastWeight || !reps || !rpe) {
+                alert('Fill all fields');
+                return;
+            }
+            let nextWeight = lastWeight;
+            let advice = '';
+            if (rpe === '3') {
+                nextWeight += 5;
+                advice = 'Add 5 lbs (had 3 left)';
+            } else if (rpe === '2') {
+                nextWeight += 5;
+                advice = 'Add 5 lbs (perfect zone)';
+            } else if (rpe === '1') {
+                nextWeight += 0;
+                advice = 'Stay same or drop 5 lbs';
+            } else {
+                nextWeight -= 5;
+                advice = 'Drop 5 lbs (too hard)';
+            }
+            const oneRm = Math.round(lastWeight * (1 + reps / 30));
+            const result = document.getElementById('calcResult');
+            result.innerHTML = `
+                <div class="calculation-result">
+                    <h4>📈 Next Session</h4>
+                    <p><strong>1RM Est:</strong> ${oneRm} lbs</p>
+                    <p><strong>Use:</strong> <span style="font-size:1.2rem; font-weight: bold; color: #27ae60;">${nextWeight} lbs</span></p>
+                    <p>${advice}</p>
+                </div>
+            `;
+        }
+
+        function updateHistory() {
+            const filter = document.getElementById('historyFilter')?.value || '';
+            const workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+            const filtered = filter ? workouts.filter(w => w.lift === filter) : workouts;
+
+            const summary = document.getElementById('historySummary');
+            if (summary && filtered.length > 0) {
+                const lifts = {};
+                filtered.forEach(w => {
+                    if (!lifts[w.lift]) lifts[w.lift] = [];
+                    w.sets.forEach(s => lifts[w.lift].push(parseInt(s.weight)));
+                });
+                let html = '';
+                Object.keys(lifts).forEach(lift => {
+                    const weights = lifts[lift];
+                    const max = Math.max(...weights);
+                    const avg = Math.round(weights.reduce((a,b) => a+b) / weights.length);
+                    const liftName = {squat: 'Squat', bench: 'Bench', deadlift: 'DL', ohp: 'OHP'}[lift] || lift;
+                    html += `<div class="stat-box"><h4>${liftName}</h4><p>${max}</p><small>avg: ${avg}</small></div>`;
+                });
+                summary.innerHTML = html;
+            }
+
+            const list = document.getElementById('historyList');
+            if (list) {
+                let html = '';
+                filtered.slice().reverse().forEach(w => {
+                    const topSet = Math.max(...w.sets.map(s => parseInt(s.weight)));
+                    const topReps = w.sets.find(s => parseInt(s.weight) === topSet).reps;
+                    html += `<div class="session-entry"><h4>${w.lift}</h4><p>${w.date} • ${topSet}×${topReps}</p>${w.notes ? '<p>' + w.notes + '</p>' : ''}<button class="danger-btn" style="font-size: 0.8rem; padding: 8px;" onclick="deleteWorkout(${w.id})">Delete</button></div>`;
+                });
+                list.innerHTML = html || '<p style="text-align: center; color: #999;">No workouts yet</p>';
+            }
+        }
+
+        function deleteWorkout(id) {
+            if (!confirm('Delete?')) return;
+            let workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+            workouts = workouts.filter(w => w.id !== id);
+            localStorage.setItem('workouts', JSON.stringify(workouts));
+            updateHistory();
+        }
+
+        function clearAllData() {
+            if (!confirm('Delete ALL?')) return;
+            if (!confirm('Really sure?')) return;
+            localStorage.clear();
+            location.reload();
+        }
+
+        function loadFromStorage() {
+            updateHistory();
+            if (localStorage.getItem('setupComplete')) {
+                document.getElementById('setup').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
